@@ -20,7 +20,6 @@ def lambda_handler(event, context):
     data = repo['Body'].read().decode("utf-8")
     employees = data.split("\n")
     for emp in employees:
-        print(emp)
         emp_data = emp.split(", ")
 
         table.put_item(
