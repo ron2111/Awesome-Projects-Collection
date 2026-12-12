@@ -8,6 +8,29 @@
 #include<time.h>
 #include<dos.h>
 #include<string.h>
+
+static void readBoundedLine(char* buffer, size_t size)
+{
+    if (fgets(buffer, size, stdin) == NULL)
+    {
+        buffer[0] = '\0';
+        return;
+    }
+
+    const size_t length = strcspn(buffer, "\n");
+    if (buffer[length] == '\n')
+        buffer[length] = '\0';
+    else
+    {
+        int ch;
+        do
+        {
+            ch = getchar();
+        }
+        while (ch != '\n' && ch != EOF);
+    }
+}
+
 //#############################-USER DEFINED FUNCTIONS-#######################
 void fsnake();
 void controls();
@@ -158,7 +181,7 @@ class mf
 int mf::make(int x=1,int y=0)   // x for which box is chosen of the 3,  y for which writeup is displayed
 {
     settextstyle(1,0,1);
-	char box1[20],box2[20],box3[20];
+	char box1[sizeof("Enter a new employee")],box2[20],box3[20];
 	cleardevice();
 	setbkcolor(BLACK);
 	setcolor(WHITE);
@@ -557,14 +580,14 @@ void mf::typemaster()
 	clrscr();
 	int le=0;
 	clock_t start,end;
-	char wl[38],cl[38];
-	strcpy(cl,"the quick fox jumped over the lazy dog");
+	const char cl[] = "the quick fox jumped over the lazy dog";
+	char wl[sizeof(cl)] = {0};
 	cout<<"\t\t\twelcome to the type master";
 	cout<<endl<<endl<<"start writting the given paragraph right after pressing any key"<<endl;
 	getch();
 	cout<<"\n\n\n"<<cl<<"\n\n";
 	start=clock();
-	gets(wl);
+	readBoundedLine(wl, sizeof(wl));
 	end=clock();
 	cout<<endl<<"\t\t\t\tloading";
 	for(int i=0;i<3;i++)
@@ -572,7 +595,7 @@ void mf::typemaster()
 		sleep(1);
 		cout<<'.';
 	}
-	for(int j=0;j<38;j++)
+	for (size_t j = 0; j < sizeof(cl) - 1; j++)
 	{
 		if(wl[j]!=cl[j])
 			le++;
@@ -842,7 +865,7 @@ void modification()
 				cout<<"id no. of new employee is"<<e1.idno<<endl;
 				e1.dateval();
 				cout<<"Enter your name"<<endl;
-				gets(e1.name);
+				readBoundedLine(e1.name, sizeof(e1.name));
 			}
 		}
 	}
@@ -966,7 +989,7 @@ void addition()
 	cout<<"your id number is"<<e1.idno<<endl;
 	e1.dateval();
 	cout<<"Enter your name"<<endl;
-	gets(e1.name);
+	readBoundedLine(e1.name, sizeof(e1.name));
 	file.write((char*)&e1,sizeof(e1));
 	cout<<"record added"<<endl;
 	file.close();
@@ -1055,7 +1078,7 @@ void fsnake() //:)
 	snk_info.stime=time;
 	
 	cout<<"enter your name"<<endl;
-	gets(snk_info.sname);
+	readBoundedLine(snk_info.sname, sizeof(snk_info.sname));
 	snk_file.write( (char*)&snk_info, sizeof(snk_info) );
 	snk_file.close();
 	

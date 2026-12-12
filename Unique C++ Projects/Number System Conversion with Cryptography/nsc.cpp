@@ -1,5 +1,6 @@
 #include <iostream>
 #include <iomanip>
+#include <limits>
 #include <windows.h>
 #include <conio.h>
 #include <math.h>
@@ -105,9 +106,9 @@ int checkoct(int n)
     }
 }
 
-int decToBin(int n)
+void decToBin(int n)
 {
-    int a[25],i;
+    int a[std::numeric_limits<int>::digits],i;
 
     for(i=0;n>0;i++)
     {
@@ -118,9 +119,8 @@ int decToBin(int n)
     {
     cout<<a[i];
     }
-    return a[25];
 }
-int decToOct(int n)
+void decToOct(int n)
 {
     int a[25],i;
 
@@ -133,9 +133,8 @@ int decToOct(int n)
     {
     cout<<a[i];
     }
-    return a[25];
 }
-int decToHex(int n)
+void decToHex(int n)
 {
     char a[50];
     int i=1;
@@ -155,7 +154,6 @@ int decToHex(int n)
         cout << a[i];
     }
 
-     return a[50];
 }
 int binToDec(int n)
 {
@@ -224,49 +222,29 @@ int hexToDec(char val[])
 
 	return dec_val;
 }
-int binToOct(int n)
+void binToOct(int n)
 {
-    int dec,oct;
-    dec=binToDec(n);
-    oct=decToOct(dec);
-    return oct;
+    decToOct(binToDec(n));
 }
-int binToHex(int n)
+void binToHex(int n)
 {
-    int dec,hex;
-    dec=binToDec(n);
-    hex=decToHex(dec);
-    return hex;
-
+    decToHex(binToDec(n));
 }
-int octToBin(int n)
+void octToBin(int n)
 {
-    int dec,bin;
-    dec=octToDec(n);
-    bin=decToBin(dec);
-    return bin;
+    decToBin(octToDec(n));
 }
-int octToHex(int n)
+void octToHex(int n)
 {
-    int dec,hex;
-    dec=octToDec(n);
-    hex=decToHex(dec);
-    return hex;
-
+    decToHex(octToDec(n));
 }
-int hexToBin(char val[])
+void hexToBin(char val[])
 {
-    int dec,bin;
-    dec=hexToDec(val);
-    bin=decToBin(dec);
-    return bin;
+    decToBin(hexToDec(val));
 }
-int hexToOct(char val[])
+void hexToOct(char val[])
 {
-    int dec,oct;
-    dec=hexToDec(val);
-    oct=decToOct(dec);
-    return oct;
+    decToOct(hexToDec(val));
 }
 int encrypt()
 {
@@ -277,7 +255,7 @@ int encrypt()
     cout<<" ENCRYPTION TOOL - NexAltar ";
     gotoxy(5,13);
     cout<<"Enter the string you want to ENCRYPT ===> ";
-    cin>>str;
+    cin >> std::setw(sizeof(str)) >> str;
     for(i = 0; (i < 100 && str[i] != '\0'); i++)
     {
         str[i] = str[i] + 2;
@@ -297,7 +275,7 @@ int decrypt()
     cout<<" DECRYPTION TOOL - NexAltar ";
     gotoxy(5,13);
     cout<<"Enter the string you want to DECRYPT ===> ";
-    cin>>str;
+    cin >> std::setw(sizeof(str)) >> str;
     for(i = 0; (i < 100 && str[i] != '\0'); i++)
     {
         str[i] = str[i] - 2;
@@ -335,7 +313,7 @@ int NSC()
 
     if(oper==5 || oper==11 || oper==12)
     {
-        cin>>val;
+        cin >> std::setw(sizeof(val)) >> val;
     }
     else
     {
@@ -535,7 +513,7 @@ int main()
     cout<<"LOGIN USER";
     gotoxy(42,13);
     cout<<"UserName : ";
-    cin>>user;
+    cin >> std::setw(sizeof(user)) >> user;
     gotoxy(42,15);
     cout<<"Password : ";
     cin>>pass;

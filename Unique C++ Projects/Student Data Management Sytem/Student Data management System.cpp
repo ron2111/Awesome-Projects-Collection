@@ -4,7 +4,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <iomanip>*/
-#include<bits/stdc++.h>
+#include <cstdio>
+#include <cstdlib>
+#include <fstream>
+#include <iomanip>
+#include <iostream>
+#include <string>
 void WelcomeScreen(void)//function for welcome screen
 {
 printf("\n\n\n\n\n\n\n\t\t\t\t#########################################");
@@ -21,11 +26,9 @@ using namespace std;
 
 int main()
 {
-// Considering the max length of data entered (name) to
-// be 15.
 WelcomeScreen();
 system("color E2");
-char regNo[15],name[15],data[15];
+string regNo,name,data;
 int n = 0, option = 0, count_n = 0;
 // This is the initial mark alloted to a subject.
 string empty = "00";
@@ -78,16 +81,13 @@ cin >> regNo;
 
 cout << "Enter your name: ";
 cin >> name;
-int len = strlen(name);
-
-while (len < 15) {
-name[len] = ' ';
-len = len + 1;
+if (name.size() < 15) {
+    name.resize(15, ' ');
 }
 
 cout << "Enter your proctor ID: ";
 cin >> proctor;
-fprintf(fp,"%s %s %s %s %s\n",regNo,name,empty.c_str(),empty.c_str(),proctor.c_str() );
+fprintf(fp,"%s %s %s %s %s\n",regNo.c_str(),name.c_str(),empty.c_str(),empty.c_str(),proctor.c_str() );
     printf("\n\n\t\t\t.... Information Record Successful ...");
     fclose(fp);
 /*ofstream outfile;
@@ -119,13 +119,13 @@ outfile << proctor <<"\n";*/
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 }
 }
 
 else if (option == 2) {
 system("cls");
-char regno[9];
+string regno;
 cout << "Enter your registration number: ";
 cin >> regno;
 ifstream infile;
@@ -135,7 +135,7 @@ infile.open("Example.txt", ios::in);
 // This loop prints out the data according to
 // the registration number specified.
 while (infile >> data) {
-if (strcmp(data, regno) == 0) {
+if (data == regno) {
 cout
 << "\nRegistration Number: " << data
 << endl;
@@ -166,14 +166,14 @@ cout << "No such registration number found!"
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 }
 
 // This loop is used to view and add marks to the
 // database of a student.
 else if (option == 3) {
 system("Cls");
-char subcode[7];
+string subcode;
 cout << "Enter your subject code: ";
 cin >> subcode;
 string code1 = "KCS301", code2 = "KCS302",
@@ -201,8 +201,7 @@ fp=fopen("Example.txt","a");*/
 // to adjusted accordingly for diffferent
 // lengths of data.
 
-if (strcmp(subcode, code1.c_str())
-== 0) {
+if (subcode == code1) {
 file.seekp(26 + (37 * i)+i,
 std::ios_base::beg);
 // fseek(fp,26 + (37 * i),SEEK_SET);
@@ -213,8 +212,7 @@ cin >> mark;
 file.write(mark.c_str(), 2);
 }
 
-if (strcmp(subcode, code2.c_str())
-== 0) {
+if (subcode == code2) {
 //fseek(fp,29 + (37 * i),SEEK_SET);
 file.seekp(29 + (37 * i)+i,
 std::ios_base::beg);
@@ -229,7 +227,7 @@ file.write(mark.c_str(), 2);
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 //fclose(fp);
 }
 
@@ -240,7 +238,7 @@ scanf("%C",&temp);
 
 else if (option == 2) {
 infile.open("Example.txt", ios::in);
-if (strcmp(subcode, code1.c_str()) == 0) {
+if (subcode == code1) {
 cout << "Registration number - Marks\n"
 << endl;
 while (infile >> data) {
@@ -257,7 +255,7 @@ check = 1;
 infile.close();
 infile.open("Example.txt", ios::in);
 
-if (strcmp(subcode, code2.c_str()) == 0) {
+if (subcode == code2) {
 cout << "Registration number - Marks\n"
 << endl;
 while (infile >> data) {
@@ -282,7 +280,7 @@ cout << "No such subject code found!"
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 }
 }
 
@@ -291,12 +289,12 @@ scanf("%C",&temp);
 
 else if (option == 4) {
 system("cls");
-char procid[7];
+string procid;
 cout << "Enter your proctor ID: ";
 cin >> procid;
 int check = 0;
-char temp1[100], temp2[100], temp3[100];
-char temp4[100], id[100];
+string temp1, temp2, temp3;
+string temp4, id;
 ifstream infile;
 infile.open("Example.txt", ios::in);
 
@@ -306,7 +304,7 @@ infile >> temp3;
 infile >> temp4;
 infile >> id;
 
-if (strcmp(id, procid) == 0) {
+if (id == procid) {
 cout << "\nRegistration Number: "
 << temp1 << endl;
 cout << "Name: " << temp2 << endl;
@@ -324,7 +322,7 @@ cout << "No such proctor ID found!" << endl;
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 }
 
 // This loop acts as an admin view to see all the
@@ -332,7 +330,7 @@ scanf("%C",&temp);
 
 else if (option == 5) {
 system("cls");
-char password[25];
+string password;
 cout << "Enter the admin password: ";
 cin >> password;
 
@@ -342,14 +340,14 @@ cin >> password;
 
 string admin_pass = "admin";
 
-if (strcmp(password, admin_pass.c_str()) == 0) {
+if (password == admin_pass) {
 cout << "Reg No. "
 "\tName\tKCS301\tKCS302\tProctor "
 "ID"
 << endl;
 ifstream infile;
 infile.open("Example.txt", ios::in);
-char data[20];
+string data;
 
 while (infile >> data) {
 cout << data << "\t";
@@ -366,7 +364,7 @@ cout << data << endl;
 cout<<"Press Enter key to continue..!";
 char temp;
 fflush(stdin);
-scanf("%C",&temp);
+scanf("%c",&temp);
 }
 }
 }

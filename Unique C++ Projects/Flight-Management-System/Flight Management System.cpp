@@ -1,3 +1,4 @@
+#include <iomanip>
 #include<conio.h>
 #include<iostream>
 #include<string.h>
@@ -74,9 +75,9 @@ class booking:public passenger
 
 		again:
 		cout<<endl<<"Enter your origin(using BLOCK letters): ";
-		cin>>origin;
+		cin >> std::setw(sizeof(origin)) >> origin;
 		cout<<endl<<"Enter your destination(using BLOCK letters): ";
-		cin>>destination;
+		cin >> std::setw(sizeof(destination)) >> destination;
 		if(strcmp(origin,destination)==0)
 		{
 			cout<<"Invalid Origin and Destination Enter again\n";
@@ -120,9 +121,9 @@ class booking:public passenger
 		}
 		again:
 		cout<<endl<<"Enter your origin(using BLOCK letters): ";
-		cin>>origin;
+		cin >> std::setw(sizeof(origin)) >> origin;
 		cout<<endl<<"Enter your destination(using BLOCK letters): ";
-		cin>>destination;
+		cin >> std::setw(sizeof(destination)) >> destination;
 		if(strcmp(origin,destination)==0)
 		{
 			cout<<"Invalid Origin and Destination Enter again\n";
