@@ -29,4 +29,4 @@ def login():#as soon as this url is redirected then call the below functionality
     # from html page what ever the text is typed  that is requested from the form functionality and is stored in a name variable
     return render_template('index.html' ,abc = y)#after typing the name show this name on index.html file where we have created a varibale abc
 if __name__ == '__main__':
-    app.run(debug = True)
+    app.run()
