@@ -1,6 +1,5 @@
 const express = require("express");
 const app = express();
-const mongoose = require("mongoose");
 const passport = require("passport");
 const session = require("express-session");
 const MongoStore = require("connect-mongo");
@@ -10,9 +9,15 @@ const logger = require("morgan");
 const connectDB = require("./config/database");
 const mainRoutes = require("./routes/main");
 const postRoutes = require("./routes/posts");
+const { generateToken } = require("./middleware/csrf");
+const { rateLimit } = require("express-rate-limit");
 
 //Use .env file in config folder
 require("dotenv").config({ path: "./config/.env" });
+const sessionSecret = process.env.SESSION_SECRET;
+if (!sessionSecret) {
+  throw new Error("SESSION_SECRET must be configured before starting the app");
+}
 
 // Passport config
 require("./config/passport")(passport);
@@ -39,9 +44,14 @@ app.use(methodOverride("_method"));
 // Setup Sessions - stored in MongoDB
 app.use(
   session({
-    secret: "keyboard cat",
+    secret: sessionSecret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: app.get("env") === "production",
+    },
     store: MongoStore.create({
         mongoUrl: process.env.DB_STRING,
     })
@@ -56,6 +66,13 @@ app.use(passport.session());
 app.use(flash());
 
 //Setup Routes For Which The Server Is Listening
+app.use(rateLimit({ windowMs: 60 * 1000, limit: 120 }));
+app.use((req, res, next) => {
+  if (req.method === "GET" || req.method === "HEAD") {
+    res.locals.csrfToken = generateToken(req);
+  }
+  next();
+});
 app.use("/", mainRoutes);
 app.use("/post", postRoutes);
 

@@ -7,14 +7,14 @@ const fetchUser = require("../middleware/fetchUser");
 var jwt = require("jsonwebtoken");
 
 // ROUTE 1 : - Create a user using: POST "/api/auth/createuser"  -> No login required
-const JWT_SECRET = "niks_bornmagnanimous";
+const { jwtSecret } = require("../config");
 
 router.post(
   "/createuser",
   [
-    body("name", "Invalid Name").isLength({ min: 3 }),
-    body("email", "Invalid Email").isEmail(),
-    body("password", "Invalid Password").isLength({ min: 5 }),
+    body("name", "Invalid Name").isString().bail().isLength({ min: 3 }),
+    body("email", "Invalid Email").isString().bail().isEmail(),
+    body("password", "Invalid Password").isString().bail().isLength({ min: 5 }),
   ],
   async (req, res) => {
     let success = false;
@@ -26,7 +26,7 @@ router.post(
 
     // Check whether the same email exists already
     try {
-      let user = await User.findOne({ email: req.body.email });
+      let user = await User.findOne({ email: { $eq: req.body.email } });
       if (user) {
         return res
           .status(400)
@@ -45,7 +45,7 @@ router.post(
       const data = {
         user: { id: user.id },
       };
-      const authToken = jwt.sign(data, JWT_SECRET);
+      const authToken = jwt.sign(data, jwtSecret, { algorithm: "HS256", expiresIn: "7d" });
       success = true;
       res.json({ success, authToken });
     } catch (error) {
@@ -59,8 +59,8 @@ router.post(
 router.post(
   "/login",
   [
-    body("email", "Invalid email").isEmail(),
-    body("password", "Invalid password").exists(),
+    body("email", "Invalid email").isString().bail().isEmail(),
+    body("password", "Invalid password").isString().bail().notEmpty(),
   ],
   async (req, res) => {
     let success = false;
@@ -72,7 +72,7 @@ router.post(
 
     try {
       // Check the user with the email already exists or not
-      let user = await User.findOne({ email: req.body.email });
+      let user = await User.findOne({ email: { $eq: req.body.email } });
       if (!user) {
         return res
           .status(400)
@@ -92,7 +92,7 @@ router.post(
       const data = {
         user: { id: user.id },
       };
-      const authToken = jwt.sign(data, JWT_SECRET);
+      const authToken = jwt.sign(data, jwtSecret, { algorithm: "HS256", expiresIn: "7d" });
       success = true;
       res.json({ success, authToken });
     } catch (error) {

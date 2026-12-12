@@ -12,9 +12,10 @@ This a personal project that I started to build in order to learn more about MVC
 
 # Things to add
 
--   Create a `.env` file and add the following as `key: value`
+-   Create a `config/.env` file and add the following as `key: value`
     -   PORT: 2121 (can be any port example: 3000)
     -   DB_STRING: `your mongodb database URI`
+    -   SESSION_SECRET: a newly generated private session key
 
 ---
 

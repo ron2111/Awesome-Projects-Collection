@@ -10,6 +10,7 @@
             <div class="alert alert-info"><%= el.msg %></div>
             <% }) %> <% } %>
             <form action="/login" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                 <div class="mb-3">
                     <label for="exampleInputEmail1" class="form-label"
                         >Email address</label
