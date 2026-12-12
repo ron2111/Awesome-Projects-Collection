@@ -121,7 +121,15 @@
     <div id="nav-bar">
         <h2>Employee Database Management System</h2>
     </div>
-    <fieldset id='formHolder'>
+    <form id="unlock-records">
+        <label for="records-passphrase">Records passphrase</label>
+        <input id="records-passphrase" type="password" minlength="12" required>
+        <label id="confirm-passphrase-label" for="confirm-passphrase">Confirm new passphrase</label>
+        <input id="confirm-passphrase" type="password" minlength="12" autocomplete="new-password" required>
+        <button id="unlock-button" type="submit">Unlock records</button>
+    </form>
+    <p id="records-status" role="status"></p>
+    <fieldset id="formHolder" disabled>
         <legend>Enter your details here</legend>
         <form action="none.html" id='actionForm'>
             <label for="full_name">Name :</label>
@@ -155,56 +163,6 @@
     </div>
 </body>
 <!-- <script src="employee_database_js.js"></script> -->
-<script>
-    const table = document.getElementById('tt');
-    const storageKey = 'emp_data';
-    let employees = JSON.parse(localStorage.getItem(storageKey) || '[]');
-    let nextId = Math.max(0, ...employees.map(([id]) => Number(id) || 0)) + 1;
-
-    function saveEmployees() {
-        localStorage.setItem(storageKey, JSON.stringify(employees));
-    }
-
-    function renderEmployee(employee) {
-        const [id, name, contact, email] = employee;
-        const row = table.insertRow();
-        const values = [id, name, contact, email];
-        const widths = ['15%', '35%', '20%', '30%'];
-
-        values.forEach((value, index) => {
-            const cell = row.insertCell();
-            cell.style.width = widths[index];
-            cell.textContent = value;
-        });
-
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'del_btn';
-        button.setAttribute('aria-label', 'Delete employee');
-        const icon = document.createElement('img');
-        icon.src = 'https://img.icons8.com/ios/50/4a90e2/trash--v2.png';
-        icon.alt = '';
-        icon.style.width = '1rem';
-        button.append(icon);
-        button.addEventListener('click', () => {
-            employees = employees.filter(entry => entry !== employee);
-            saveEmployees();
-            row.remove();
-        });
-        row.insertCell().append(button);
-    }
-
-    employees.forEach(renderEmployee);
-    document.getElementById('add_btn').addEventListener('click', () => {
-        const name = document.getElementById('full_name');
-        const contact = document.getElementById('contact_number');
-        const email = document.getElementById('email_address');
-        const employee = [nextId++, name.value, contact.value, email.value];
-        employees.push(employee);
-        saveEmployees();
-        renderEmployee(employee);
-        name.value = contact.value = email.value = '';
-    });
-</script>
+<script src="employee-records.js"></script>
 
 </html>
