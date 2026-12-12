@@ -10,6 +10,7 @@
                     action="/post/likePost/<%= post.id %>?_method=PUT"
                     method="POST"
                 >
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button
                         class="btn btn-primary fa fa-heart"
                         type="submit"
@@ -22,6 +23,7 @@
                     method="POST"
                     class="col-3"
                 >
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                     <button
                         class="btn btn-primary fa fa-trash"
                         type="submit"
