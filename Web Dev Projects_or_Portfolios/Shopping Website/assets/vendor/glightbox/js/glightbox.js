@@ -1799,13 +1799,15 @@
 
       if (url.match(/\.(mp4|ogg|webm|mov)$/) !== null) {
         videoSource = 'local';
-        var html = '<video id="' + videoID + '" ';
-        html += "style=\"background:#000; max-width: ".concat(data.width, ";\" ");
-        html += 'preload="metadata" ';
-        html += 'x-webkit-airplay="allow" ';
-        html += 'webkit-playsinline="" ';
-        html += 'controls ';
-        html += 'class="gvideo-local">';
+        customPlaceholder = document.createElement('video');
+        customPlaceholder.id = videoID;
+        customPlaceholder.className = 'gvideo-local';
+        customPlaceholder.style.background = '#000';
+        customPlaceholder.style.maxWidth = data.width;
+        customPlaceholder.preload = 'metadata';
+        customPlaceholder.setAttribute('x-webkit-airplay', 'allow');
+        customPlaceholder.setAttribute('webkit-playsinline', '');
+        customPlaceholder.controls = true;
         var format = url.toLowerCase().split('.').pop();
         var sources = {
           mp4: '',
@@ -1823,17 +1825,30 @@
               videoFile = data[key];
             }
 
-            if (videoFile !== '') {
-              html += "<source src=\"".concat(videoFile, "\" type=\"video/").concat(key, "\">");
+            if (typeof videoFile === 'string' && videoFile !== '') {
+              try {
+                var sourceURL = new URL(videoFile, document.baseURI);
+                if (sourceURL.protocol === 'https:' || sourceURL.protocol === 'http:' ||
+                    (sourceURL.protocol === 'file:' && location.protocol === 'file:')) {
+                  var source = document.createElement('source');
+                  source.src = sourceURL.href;
+                  source.type = 'video/' + key;
+                  customPlaceholder.appendChild(source);
+                }
+              } catch (error) {
+                // Ignore invalid source URLs.
+              }
             }
           }
         }
-
-        html += '</video>';
-        customPlaceholder = createHTML(html);
       }
 
-      var placeholder = customPlaceholder ? customPlaceholder : createHTML("<div id=\"".concat(videoID, "\" data-plyr-provider=\"").concat(videoSource, "\" data-plyr-embed-id=\"").concat(embedID, "\"></div>"));
+      var placeholder = customPlaceholder || document.createElement('div');
+      if (!customPlaceholder) {
+        placeholder.id = videoID;
+        placeholder.setAttribute('data-plyr-provider', videoSource);
+        placeholder.setAttribute('data-plyr-embed-id', embedID);
+      }
       addClass(videoWrapper, "".concat(videoSource, "-video gvideo"));
       videoWrapper.appendChild(placeholder);
       videoWrapper.setAttribute('data-id', videoID);
