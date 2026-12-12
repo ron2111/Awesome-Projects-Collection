@@ -156,100 +156,54 @@
 </body>
 <!-- <script src="employee_database_js.js"></script> -->
 <script>
-    let arr = [];
-    let id = 1;
-    class employee {
-        constructor(id, name, contact, email) {
-            this.id = id;
-            this.name = name;
-            this.contact = contact;
-            this.email = email;
-        }
-        show() {
-            let data = `<tr>
-      <td style="width: 15%;">${this.id}</td>
-      <td style="width: 35%;">${this.name}</td>
-      <td style="width: 20%;">${this.contact}</td>
-      <td style="width: 30%;">${this.email}</td>
-      <td style="width: 10%"><button class='del_btn' id='${this.id}' onclick=employee.delete(${this.id})><img src="https://img.icons8.com/ios/50/4a90e2/trash--v2.png" / style="width: 1rem; height: auto;"></button></td>
-  </tr>`
-            document.getElementById('tt').innerHTML += data;
-        }
-        static display(arr) {
+    const table = document.getElementById('tt');
+    const storageKey = 'emp_data';
+    let employees = JSON.parse(localStorage.getItem(storageKey) || '[]');
+    let nextId = Math.max(0, ...employees.map(([id]) => Number(id) || 0)) + 1;
 
-            for (let i = 0; i < arr.length; i++) {
-                let get_arr_at_index = arr[i];
-                let data = `<tr>
-      <td style="width: 15%;">${get_arr_at_index[0]}</td>
-      <td style="width: 35%;">${get_arr_at_index[1]}</td>
-      <td style="width: 20%;">${get_arr_at_index[2]}</td>
-      <td style="width: 30%;">${get_arr_at_index[3]}</td>
-      <td style="width: 10%"><button class='del_btn' id='${this.id}' onclick=employee.delete(${this.id})><img src="https://img.icons8.com/ios/50/4a90e2/trash--v2.png" / style="width: 1rem; height: auto;"></button></td>
-  </tr>`
-                document.getElementById('tt').innerHTML += data;
-            }
-            if (arr.length != 0) {
-                let id_take2 = arr[arr.length - 1];
-                id = id_take2[0];
-            }
-        }
-        static delete(id) {
-            let pos = -1;
-            for (let i = 0; i < arr.length; i++) {
-                let del_arr_find = arr[i];
-                if (del_arr_find[0] == id) {
-                    pos = i;
-                    break;
-                }
-            }
-            arr.splice(pos, 1);
-            localStorage.clear();
-            if (arr.length != 0) {
-                localStorage.setItem('emp_data', JSON.stringify(arr));
-            }
-            document.getElementById('tt').innerHTML = `<thead>
-        <th colspan="5" style="text-align: center; background-color: rgb(88, 88, 231); color: rgb(245, 233, 233);font-size: 20px; margin: 1.5rem;">Employee Details</th>
-    </thead>
-    <tr>
-        <td style="width: 15%;">ID</td>
-        <td style="width: 35%;">Name</td>
-        <td style="width: 20%;">Contact Number</td>
-        <td style="width: 20%;">Email</td>
-        <td style="width:10%; ;">Delete</td>
-    </tr>`;
-            employee.display(arr);
-        }
-
-
+    function saveEmployees() {
+        localStorage.setItem(storageKey, JSON.stringify(employees));
     }
 
-    if (localStorage.length == 0 || localStorage.getItem('emp_data') == null || localStorage.getItem('emp_data') == undefined)
-        arr = [];
-    else {
-        // console.log(localStorage.length)
-        arr = JSON.parse(localStorage.getItem('emp_data'));
-        id_take = arr[arr.length - 1];
-        // console.log(arr)
-        id = id_take[0] + 1;
+    function renderEmployee(employee) {
+        const [id, name, contact, email] = employee;
+        const row = table.insertRow();
+        const values = [id, name, contact, email];
+        const widths = ['15%', '35%', '20%', '30%'];
 
-        // console.log(id_take);
-        employee.display(arr);
+        values.forEach((value, index) => {
+            const cell = row.insertCell();
+            cell.style.width = widths[index];
+            cell.textContent = value;
+        });
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'del_btn';
+        button.setAttribute('aria-label', 'Delete employee');
+        const icon = document.createElement('img');
+        icon.src = 'https://img.icons8.com/ios/50/4a90e2/trash--v2.png';
+        icon.alt = '';
+        icon.style.width = '1rem';
+        button.append(icon);
+        button.addEventListener('click', () => {
+            employees = employees.filter(entry => entry !== employee);
+            saveEmployees();
+            row.remove();
+        });
+        row.insertCell().append(button);
     }
 
-    document.getElementById('add_btn').addEventListener('click', function(e1) {
-        let n = document.getElementById('full_name').value;
-        let c = document.getElementById('contact_number').value;
-        let e = document.getElementById('email_address').value;
-        emp1 = new employee(id, n, c, e);
-        document.getElementById('full_name').value = '';
-        document.getElementById('contact_number').value = '';
-        document.getElementById('email_address').value = '';
-        let storing = [id, n, c, e];
-        arr.push(Array.from(storing));
-        console.log(arr);
-        localStorage.setItem('emp_data', JSON.stringify(arr));
-        emp1.show();
-        id++;
+    employees.forEach(renderEmployee);
+    document.getElementById('add_btn').addEventListener('click', () => {
+        const name = document.getElementById('full_name');
+        const contact = document.getElementById('contact_number');
+        const email = document.getElementById('email_address');
+        const employee = [nextId++, name.value, contact.value, email.value];
+        employees.push(employee);
+        saveEmployees();
+        renderEmployee(employee);
+        name.value = contact.value = email.value = '';
     });
 </script>
 

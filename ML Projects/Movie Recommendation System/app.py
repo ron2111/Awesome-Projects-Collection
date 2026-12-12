@@ -21,5 +21,5 @@ def get_data_from_html():
 		return render_template('index.html', headings = ["Recommended Movies", "Cosine Similarity Score"], movies = movies, MOVIES = MOVIES, scores = scores)
 
 if __name__ == '__main__':
-	app.run(debug=True)
+	app.run()
 	# app.run(host="0.0.0.0", port=5000, debug=True)
