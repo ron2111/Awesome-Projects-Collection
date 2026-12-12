@@ -1,5 +1,13 @@
+function pickSecretNumber() {
+  const random = new Uint8Array(1);
+  do {
+    crypto.getRandomValues(random);
+  } while (random[0] >= 240);
+  return (random[0] % 20) + 1;
+}
+
 'use strict';
-let secretNumber = Math.trunc(Math.random() * 20) + 1;
+let secretNumber = pickSecretNumber();
 let score = 20;
 let highscore = 0;
 
@@ -45,7 +53,7 @@ document.querySelector('.check').addEventListener('click', function () {
 
 document.querySelector('.again').addEventListener('click', function () {
   score = 20;
-  secretNumber = Math.trunc(Math.random() * 20) + 1;
+  secretNumber = pickSecretNumber();
 
   displayMessage('Start guessing...');
   document.querySelector('.score').textContent = score;

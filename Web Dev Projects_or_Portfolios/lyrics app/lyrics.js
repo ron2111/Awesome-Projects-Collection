@@ -4,104 +4,116 @@ const result = document.getElementById("result");
 const more = document.getElementById("more");
 
 const apiURL = "https://api.lyrics.ovh";
+let currentResults;
+
+function textElement(tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text;
+  return element;
+}
+
+function actionButton(label, action) {
+  const button = textElement("button", label);
+  button.type = "button";
+  button.className = "btn";
+  button.addEventListener("click", action);
+  return button;
+}
+
+function httpsURL(value) {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
+function showError(message) {
+  result.replaceChildren(textElement("p", message));
+  more.replaceChildren();
+}
 
 async function searchSongs(term) {
-  const res = await fetch(`${apiURL}/suggest/${term}`);
-  const data = await res.json();
-
-  showData(data);
+  try {
+    const response = await fetch(apiURL + "/suggest/" + encodeURIComponent(term));
+    showData(await response.json());
+  } catch {
+    showError("Could not load search results. Try again.");
+  }
 }
 
 function showData(data) {
-  if (!data && window.realData) data = window.realData;
-  console.log(data.data.length);
-  if (data.data.length === 0) {
-    window.dataLength = data.data.length;
-    return (result.innerHTML = `
-      <p>No Results Found.</p>
-      <p>Try something different</p>
-    `);
-  } else {
-    window.realData = data;
-    result.innerHTML = `
-    <ul class="songs">
-      ${data.data
-        .map(
-          (song) => `<li>
-      <img src=${song.album.cover} /><span><strong>${song.artist.name}</strong> - ${song.title}</span>
-      <button class="btn" data-artist="${song.artist.name}" data-name = 'button' data-songtitle="${song.title}">Lyrics</button>
-    </li>`
-        )
-        .join("")}
-    </ul>
-  `;
+  currentResults = data;
+  more.replaceChildren();
+  if (!Array.isArray(data?.data) || data.data.length === 0) {
+    result.replaceChildren(textElement("p", "No Results Found."), textElement("p", "Try something different"));
+    return;
+  }
 
-    if (data.prev || data.next) {
-      more.innerHTML = `
-      ${
-        data.prev
-          ? `<button class="btn" onclick="getMoreSongs('${data.prev}')">Prev</button>`
-          : ""
-      }
-      ${
-        data.next
-          ? `<button class="btn" onclick="getMoreSongs('${data.next}')">Next</button>`
-          : ""
-      }
-    `;
-    } else {
-      more.innerHTML = "";
+  const list = document.createElement("ul");
+  list.className = "songs";
+  for (const song of data.data) {
+    const artist = song.artist?.name ?? "";
+    const title = song.title ?? "";
+    const item = document.createElement("li");
+    const cover = httpsURL(song.album?.cover);
+    if (cover) {
+      const img = document.createElement("img");
+      img.src = cover.href;
+      img.alt = "";
+      item.append(img);
+    }
+    const label = document.createElement("span");
+    label.append(textElement("strong", artist), " - " + title);
+    item.append(label, actionButton("Lyrics", () => getLyrics(artist, title)));
+    list.append(item);
+  }
+  result.replaceChildren(list);
+
+  for (const [label, value] of [["Prev", data.prev], ["Next", data.next]]) {
+    const url = httpsURL(value);
+    if (url?.origin === "https://api.deezer.com" && url.pathname === "/search") {
+      more.append(actionButton(label, () => getMoreSongs(url.href)));
     }
   }
 }
 
 async function getMoreSongs(url) {
-  const res = await fetch(`https://cors-anywhere.herokuapp.com/${url}`);
-  const data = await res.json();
-
-  showData(data);
+  try {
+    const response = await fetch("https://cors-anywhere.herokuapp.com/" + url);
+    showData(await response.json());
+  } catch {
+    showError("Could not load additional songs. Try again.");
+  }
 }
 
 async function getLyrics(artist, songTitle) {
-  const res = await fetch(`${apiURL}/v1/${artist}/${songTitle}`);
-  const data = await res.json();
-
-  if (data.error) {
-    result.innerHTML = data.error;
-  } else {
-    const lyrics = data.lyrics.replace(/(\r\n|\r|\n)/g, "<br>");
-    result.innerHTML = `
-            <h2><strong>${artist}</strong> - ${songTitle}</h2>
-            <span>${lyrics}</span>
-            </br></br>
-            <button class="btn" onclick="showData()">Back</button>
-        `;
+  try {
+    const response = await fetch(apiURL + "/v1/" + encodeURIComponent(artist) + "/" + encodeURIComponent(songTitle));
+    const data = await response.json();
+    if (data.error || typeof data.lyrics !== "string") {
+      showError(typeof data.error === "string" ? data.error : "Lyrics unavailable.");
+      return;
+    }
+    const heading = document.createElement("h2");
+    heading.append(textElement("strong", artist), " - " + songTitle);
+    const lyrics = textElement("span", data.lyrics);
+    lyrics.style.whiteSpace = "pre-line";
+    result.replaceChildren(heading, lyrics, document.createElement("br"), document.createElement("br"),
+      actionButton("Back", () => showData(currentResults)));
+    more.replaceChildren();
+  } catch {
+    showError("Could not load lyrics. Try again.");
   }
-
-  more.innerHTML = "";
 }
 
-form.addEventListener("submit", (e) => {
-  e.preventDefault();
-
-  const searchTerm = search.value.trim();
-
-  if (!searchTerm) {
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const term = search.value.trim();
+  if (!term) {
     alert("Please type in a search term");
-  } else {
-    searchSongs(searchTerm);
+    return;
   }
-});
-
-result.addEventListener("click", (e) => {
-  const clickedEl = e.target;
-  console.log(clickedEl);
-  const property = clickedEl.getAttribute("data-name");
-
-  if (property === "button") {
-    const artist = clickedEl.getAttribute("data-artist");
-    const songTitle = clickedEl.getAttribute("data-songtitle");
-
-    getLyrics(artist, songTitle);
-  }
+  searchSongs(term);
 });

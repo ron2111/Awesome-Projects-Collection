@@ -1,25 +1,28 @@
-$(document).ready(function(){
-    $(".gen-pass-form").submit(function(event){
+$(document).ready(function () {
+    const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*";
+    const byte = new Uint8Array(1);
+    const limit = 256 - (256 % alphabet.length);
+
+    $(".gen-pass-form").submit(function (event) {
         event.preventDefault();
-        var digit = $("#digit").val();
-        if(digit != 0){
-            var pattern = "n@lfl$s^ufAfnlafegkn7nlbai%jqpe&p!u5+1hm|LNdfnlF{NI5}git5HWPNV5hfaon&kv*op?eqthb34kjgf1ur";
-            var index = 0;
-            var password = "";
-            for(var i = 0;i<=digit;i++){
-                index = Math.floor(Math.random()*(pattern.length-1));
-                password += pattern[index];
+        const length = Number($("#digit").val());
+        if (!Number.isInteger(length) || length < 1 || length > 256) {
+            $(".notice").removeClass("d-none").text("Enter a password length from 1 to 256.");
+            return;
+        }
+        if (!globalThis.crypto?.getRandomValues) {
+            $(".notice").removeClass("d-none").text("Secure random generation is unavailable.");
+            return;
+        }
+
+        let password = "";
+        while (password.length < length) {
+            crypto.getRandomValues(byte);
+            if (byte[0] < limit) {
+                password += alphabet[byte[0] % alphabet.length];
             }
-            $("#password").val(password);
         }
-        else{
-            $(".notice").removeClass("d-none");
-            $(".notice").html("<b>please enter any digit to get password</b>");
-            setTimeout(function(){
-                $(".notice").html("");
-                $(".notice").addClass("d-none");
-            },3000);
-        }
+        $(".notice").addClass("d-none").text("");
+        $("#password").val(password);
     });
-    
 });
